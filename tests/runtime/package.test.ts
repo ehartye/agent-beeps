@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { assertSlim, closures, diff, ENTRIES, generate, packageJson, packageOf, runtimeClosure } from '../../scripts/build-runtime-package.mjs';
+import { assertSlim, closures, diff, ENTRIES, generate, packageJson, packageOf, RUNTIME_PACKAGE_VERSION, runtimeClosure } from '../../scripts/build-runtime-package.mjs';
+import { ENGINE_VERSION } from '../../runtime/engine/version.js';
 import { buildPatch } from '../../runtime/engine/patch.js';
 import { applyParams } from '../../runtime/engine/params.js';
 import { FakeContext, asCtx } from '../helpers/fake-context.ts';
@@ -53,6 +54,13 @@ describe('what the package ships', () => {
   it('every shipped file is byte-identical to its source', () => {
     const generated = generate() as Map<string, Buffer | string>;
     for (const f of ['runtime/engine/voice.js', 'runtime/engine/index.d.ts', 'src/schema/patch.ts']) expect(Buffer.from(generated.get(f)!).equals(readFileSync(join(ROOT, f))), f).toBe(true);
+  });
+
+  it('versions agent-beeps-runtime independently of the root package.json version', () => {
+    expect(RUNTIME_PACKAGE_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(RUNTIME_PACKAGE_VERSION.split('.')[0]).toBe(ENGINE_VERSION);
+    expect(packageJson({ version: '99.0.0', dependencies: { zod: '4.0.0' } }).version).toBe(RUNTIME_PACKAGE_VERSION);
+    expect(packageJson().version).toBe(RUNTIME_PACKAGE_VERSION);
   });
 });
 

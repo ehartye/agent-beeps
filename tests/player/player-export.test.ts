@@ -5,22 +5,32 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { exportPlayer, PLAYER_FILES } from '../../src/commands/player.ts';
+import { ENGINE_VERSION } from '../../runtime/engine/version.js';
 import { RUNTIME_DIR } from '../../src/render/host.ts';
 
-it('vendors the player with every module it imports and a version header', async () => {
+const EXPECTED_HEADER = /^\/\/ Vendored by agent-beeps \(player 5, engine \d+\)\. Regenerate with "beeps player export"; do not edit\.$/;
+
+it('vendors the player with every module it imports and a semver-free version header', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'beeps-vendor-'));
   try {
     const r = exportPlayer(dir);
-    expect(r.root).toBe(join(dir, 'beeps-player'));
-    expect(r.entry).toBe(join(r.root, 'player', 'player.js'));
+    expect(r).toEqual({
+      root: join(dir, 'beeps-player'),
+      files: PLAYER_FILES.map(f => join(dir, 'beeps-player', f)),
+      entry: join(dir, 'beeps-player', 'player', 'player.js'),
+      player: '5',
+      engine: ENGINE_VERSION,
+    });
     for (const f of PLAYER_FILES) {
       const file = join(r.root, f);
       const imports = [...readFileSync(file, 'utf8').matchAll(/from '(\.[^']+)'/g)].map(m => resolve(dirname(file), m[1]));
       for (const i of imports) expect(existsSync(i), `${f} imports ${i}`).toBe(true);
     }
     const player = readFileSync(r.entry, 'utf8');
-    expect(player.split('\n')[0]).toMatch(/^\/\/ Vendored by agent-beeps \d+\.\d+\.\d+ \(player 5, engine \d+\)/);
-    expect(JSON.parse(readFileSync(join(r.root, 'VERSION.json'), 'utf8'))).toMatchObject({ player: '5' });
+    expect(player.split('\n')[0]).toMatch(EXPECTED_HEADER);
+    const versionJson = JSON.parse(readFileSync(join(r.root, 'VERSION.json'), 'utf8'));
+    expect(versionJson).toEqual({ player: '5', engine: ENGINE_VERSION });
+    expect(versionJson).not.toHaveProperty('agentBeeps');
     const mod = await import(pathToFileURL(r.entry).href);
     expect(typeof mod.createPlayer).toBe('function');
   } finally {
@@ -28,16 +38,37 @@ it('vendors the player with every module it imports and a version header', async
   }
 });
 
-it('every vendored file, not just player.js, carries the vendored header', () => {
+it('every vendored file, not just player.js, carries the semver-free vendored header', () => {
   const dir = mkdtempSync(join(tmpdir(), 'beeps-vendor-headers-'));
   try {
     const r = exportPlayer(dir);
     for (const f of PLAYER_FILES) {
       const first = readFileSync(join(r.root, f), 'utf8').split('\n')[0];
-      expect(first, f).toMatch(/^\/\/ Vendored by agent-beeps .*Regenerate with "beeps player export"/);
+      expect(first, f).toMatch(EXPECTED_HEADER);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it('produces byte-identical output across all exported files with no root package semver', () => {
+  const a = mkdtempSync(join(tmpdir(), 'beeps-vendor-a-'));
+  const b = mkdtempSync(join(tmpdir(), 'beeps-vendor-b-'));
+  try {
+    const pkgVersion = (JSON.parse(readFileSync(join(RUNTIME_DIR, '..', 'package.json'), 'utf8')) as { version: string }).version;
+    const ra = exportPlayer(a);
+    const rb = exportPlayer(b);
+    const allFiles = [...PLAYER_FILES, 'VERSION.json'];
+    expect(allFiles.length).toBe(12);
+    for (const f of allFiles) {
+      const bufA = readFileSync(join(ra.root, f));
+      const bufB = readFileSync(join(rb.root, f));
+      expect(bufA.equals(bufB), `${f} byte-identical`).toBe(true);
+      expect(bufA.toString('utf8'), `${f} omits root semver`).not.toContain(pkgVersion);
+    }
+  } finally {
+    rmSync(a, { recursive: true, force: true });
+    rmSync(b, { recursive: true, force: true });
   }
 });
 

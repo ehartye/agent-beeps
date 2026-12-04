@@ -21,20 +21,19 @@ export const PLAYER_FILES = [
 ];
 
 /** Copy the player into <dir>/beeps-player/, keeping relative imports; games import player/player.js. */
-export function exportPlayer(dir: string): { root: string; files: string[]; entry: string; version: string } {
+export function exportPlayer(dir: string): { root: string; files: string[]; entry: string; player: string; engine: string } {
   const root = join(resolve(dir), 'beeps-player');
   // beeps-player/ is tool-owned: clear it first so a re-export never leaves a file from an older
   // version (a renamed or removed module) sitting alongside the new set.
   rmSync(root, { recursive: true, force: true });
-  const pkg = JSON.parse(readFileSync(join(RUNTIME_DIR, '..', 'package.json'), 'utf8')) as { version: string };
-  const header = `// Vendored by agent-beeps ${pkg.version} (player ${PLAYER_VERSION}, engine ${ENGINE_VERSION}). Regenerate with "beeps player export"; do not edit.\n`;
+  const header = `// Vendored by agent-beeps (player ${PLAYER_VERSION}, engine ${ENGINE_VERSION}). Regenerate with "beeps player export"; do not edit.\n`;
   for (const f of PLAYER_FILES) {
     const dest = join(root, f);
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, header + readFileSync(join(RUNTIME_DIR, f), 'utf8'));
   }
-  writeFileSync(join(root, 'VERSION.json'), JSON.stringify({ agentBeeps: pkg.version, player: PLAYER_VERSION, engine: ENGINE_VERSION }, null, 2) + '\n');
-  return { root, files: PLAYER_FILES.map(f => join(root, f)), entry: join(root, 'player', 'player.js'), version: pkg.version };
+  writeFileSync(join(root, 'VERSION.json'), JSON.stringify({ player: PLAYER_VERSION, engine: ENGINE_VERSION }, null, 2) + '\n');
+  return { root, files: PLAYER_FILES.map(f => join(root, f)), entry: join(root, 'player', 'player.js'), player: PLAYER_VERSION, engine: ENGINE_VERSION };
 }
 
 export function registerPlayerCommands(program: Command, io: Io) {

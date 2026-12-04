@@ -9,14 +9,8 @@ when_to_use: Use when wiring an app's audio into a build or CI, when a CI audio 
 `beeps` means `node "<plugin-root>/scripts/run-managed.js"`. Read `docs/build-lock-and-store.md` for mechanism, schema and failures before changing setup. For parallel writers, follow [shared-state rules](../../docs/shared-state.md): retry `E_LOCK` after the owner finishes; use distinct lock, output and work directories for independent slices. Never delete guard files. A build check is a read-only snapshot, not a reservation.
 For an existing lock, use [locked runtime selection](../../docs/locked-runtime-checks.md); never choose the newest plugin or rebaseline assets just to clear a toolchain mismatch.
 
-The rule: **an input that already has an output is never rendered again.** Patches have been bit-exact
-for a seed on one Chromium build since engine 2, and songs since song pipeline 6 (before it, one song
-rendered several ways: Chromium's garbage collector disposed nodes the render still needed). Bit-exact
-means the same samples for the same `inputHash` on one machine and one Chromium build, not across
-builds or CPUs: another can round differently, so a re-render elsewhere costs time and can change
-shipped bytes for nothing. The author renders once, the lock records what was made, everyone else
-fetches by hash. `beeps build --verify-determinism` renders each song twice and fails (`E_NONDETERMINISTIC`)
-if they differ; use it when a song is new or a graph feature is, not on every build (it doubles song time).
+Default handoff: **baked audio deliverables** (`.ogg`/`.mp3`/`.wav` + plain `index.json` / `*.sprite.json`) with zero vendored player required — games may load standard audio + `index.json` directly or opt into `beeps player export`.
+The rule: **an input that already has an output is never rendered again.** Patches are bit-exact for a seed on one Chromium build (engine 2+), songs since song pipeline 6. Bit-exact applies to one machine and Chromium build, not across builds or CPUs: the author renders once, the lock records what was made, and everyone else fetches by hash. `beeps build --verify-determinism` renders each song twice and fails (`E_NONDETERMINISTIC`) if they differ; use it when a song or graph feature is new, not on every build.
 
 ## 1. Describe the project
 
@@ -33,7 +27,7 @@ preview; the default), `web-mp3`, `wav-master`. Override per role with `kbps`; s
 
 ```text
 beeps build                  # only stale assets; writes outputs, audio.lock.json, index.json
-beeps build --check          # renders nothing; exit 1 lists stale assets and why (the CI/pre-push test)
+beeps build --check          # authoring-time freshness check; renders nothing, exit 1 lists stale assets
 beeps build --only a,b       # just these recipes
 beeps verify                 # sha256 vs lock, catalog, Opus/MP3 headers; --decode adds loop checks
 ```
@@ -68,8 +62,7 @@ or private reads may require `GITHUB_TOKEN`/`GH_TOKEN`. Verify the store address
 an asset needs publishing; a successful authenticated lookup can still find a genuinely missing asset.
 Key any Actions cache on the lock's hash
 (`hashFiles('audio.lock.json')`), never on the recipe folder, and treat it as an accelerator only.
-Add `beeps build --check` (needs ffmpeg for the encoder fingerprint, or trusts the lock's) to the test
-job to fail on stale audio.
+Keep `beeps build --check` / `E_TOOLCHAIN` at authoring time (not as a target-CI gate on Chromium/Playwright/ffmpeg revisions); target CI validates or fetches locked outputs via `fetch.mjs` or committed baked assets.
 
 ## Hybrid sources
 
@@ -77,7 +70,7 @@ Read [hybrid sources](../beeps-compose/references/hybrid-sources.md) directly fo
 privacy boundary and native lifecycle. Bundle **after** saving and validating the final hybrid edit;
 `sample sync` restores prepared dependencies before build. Runtime/both outputs include the cue-owned
 prepared WAV closure, locked and fetched with the cue. Budget those fixed bytes separately from encoded
-audio. Baked files use the existing player; source bundles are authoring exchange, not a game catalog.
+audio. Baked files play directly or with the optional player; source bundles are authoring exchange, not a game catalog.
 
 For baked-player Play/Stop, music pause/resume and terminal analyser taps, read [the player API](references/game-player.md).
 Call `player.unlock()` within the play gesture and give the request a generation token; after
@@ -91,7 +84,7 @@ cannot start playback or overwrite the current status.
 A recipe may add `"delivery": "runtime"` or `"both"` (default `baked`; absent, the patch's `xRuntime.delivery`). `beeps build`
 then writes `<id>.runtime.json` next to the baked files. It is in the lock (`parts.runtime`, `delivery`) and the store like any
 output, a runtime-only asset encodes nothing and ignores bitrate changes, and editing a binding rebuilds the cue and not its bake.
-The game installs only the engine, as `agent-beeps-runtime` (pin a commit of the repo's `runtime` branch;
+The game installs only the engine, as `agent-beeps-runtime` (independently versioned from plugin releases; pin a commit of the repo's `runtime` branch,
 `docs/runtime-package.md`), loads the cue with `parseCue`, resumes the context in a user gesture, awaits
 `loadCueAssets(ctx, cue, { baseURL: cueURL, signal })`, then plays a fresh
 `build(ctx, out, cue, { samples }).start()` per play, with a shared `createReverbBus` when voices have reverb.
@@ -104,8 +97,8 @@ delivery to pick: `docs/runtime.md`. Outside a build, `beeps runtime export <dir
 ## 4. Toolchain changes
 
 A new engine, pipeline, Chromium or ffmpeg changes every hash. `beeps build` stops with `E_TOOLCHAIN`
-and the drift instead of re-rendering all; pull what exists (`--pull`), or pass
-`--allow-toolchain-change` once, on purpose, on the author's machine, then `--push`. Never let CI do it.
+instead of re-rendering all (authoring-time `build --check` exits 1 listing toolchain drift); pull what exists (`--pull`), or pass
+`--allow-toolchain-change` once, on purpose, on the author's machine, then `--push`. Never gate target CI on toolchain revisions or let CI re-render.
 
 A bump that cannot change the files you hold (the release notes say so; a song-pipeline bump leaves the
 sound effects' hashes alone, and for songs that always rendered one way the bits are the same) needs no
@@ -135,7 +128,7 @@ passes with no further renders, and a later re-render of those songs reproduces 
 
 | Message | Do |
 |---|---|
-| `build --check` exit 1 | run `beeps build`, commit the lock |
+| `build --check` exit 1 | run `beeps build` on the authoring machine, commit the lock |
 | `output modified: f` | someone edited a built file; rebuild (the render cache restores it) or `--pull` |
 | `E_TOOLCHAIN` | section 4 |
 | `E_NONDETERMINISTIC` | the song rendered two ways in one page: re-run once; if it repeats, report the song and the message (first frame, size). Nothing was built or locked |

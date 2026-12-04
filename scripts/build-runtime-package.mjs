@@ -21,6 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PACKAGE_NAME = 'agent-beeps-runtime';
+export const RUNTIME_PACKAGE_VERSION = '4.0.0';
 export const BRANCH = 'runtime';
 
 /** The package's entries: the import specifier a game uses, the files that define it, and the packages each may reach at run time. */
@@ -104,7 +105,7 @@ export function closures(base = root) {
 export function packageJson(rootPackage = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))) {
   return {
     name: PACKAGE_NAME,
-    version: rootPackage.version,
+    version: RUNTIME_PACKAGE_VERSION,
     description: 'Browser-safe agent-beeps runtime: procedural and prepared-sample cues, explicit verified asset loading, fresh voices and named inputs. Generated; do not edit.',
     license: 'MIT',
     type: 'module',

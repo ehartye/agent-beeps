@@ -1,5 +1,9 @@
 # agent-beeps
 
+## What changed in 0.41.0
+
+Cleaner handoff to target projects with less release churn. Vendored game-player files (`beeps player export`) now stamp only `(player 5, engine 4)` in file headers and write `{ "player", "engine" }` to `VERSION.json`, dropping the plugin semver so unrelated `agent-beeps` releases diff zero vendored files. The generated `agent-beeps-runtime` package is now versioned independently via `RUNTIME_PACKAGE_VERSION` (`4.0.0`, major matching `ENGINE_VERSION`) in `scripts/build-runtime-package.mjs`, and `scripts/release-check.mjs --remote` validates `origin/runtime` against it and peels annotated release tags. `beeps-ship` documents baked audio files plus `index.json` as the default handoff with no vendored player required and keeps `beeps build --check` / `E_TOOLCHAIN` at authoring time rather than as a target-CI gate. No engine, render-pipeline, or build-hash change: existing locked audio remains reusable.
+
 ## What changed in 0.40.0
 
 Sounds with weight. Seven layered archetypes build a sound from a noise crack, a driven noise body,
