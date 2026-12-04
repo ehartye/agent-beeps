@@ -72,6 +72,8 @@ managed plugin install (`scripts/managed-runtime.js`) still use the root `packag
 
 ## Versioning
 
-The package version is the repository's. What a game must watch is `ENGINE_VERSION` (`runtime/engine/version.js`): a cue
+`agent-beeps-runtime` is versioned independently of `agent-beeps` via `RUNTIME_PACKAGE_VERSION` in
+`scripts/build-runtime-package.mjs` (its major version matches `ENGINE_VERSION` in `runtime/engine/version.js`), so
+unrelated plugin releases do not churn the generated runtime package. What a game must watch is `ENGINE_VERSION`: a cue
 records the engine it was measured with, `parseCue` refuses a cue from another engine, and a game that pins a new
 `runtime` commit rebuilds its audio (`beeps build --allow-toolchain-change`, then commit the lock) in the same change.

@@ -1,6 +1,6 @@
 # Releasing agent-beeps
 
-A release is one version, stamped in five places, published as a tag, a release, a commit on the `runtime` branch and an
+A release is one version, stamped in five places, published as a tag, a release, an optional commit on the `runtime` branch (only when runtime files or `RUNTIME_PACKAGE_VERSION` change) and an
 entry in the marketplace repository that lists the plugin. `node scripts/release-check.mjs` verifies the parts it can.
 
 ## Before the pull request
@@ -36,14 +36,14 @@ node scripts/ci-suite.mjs report .local/ci/vitest.json
 ## Publish
 
 1. Open the pull request; wait for CI; squash-merge it with a hand-written message.
-2. On a clean checkout of `main`: `node scripts/build-runtime-package.mjs --publish`, then `git push origin runtime`. The branch is
-   append-only (games pin its commits): never force-push it. A release that changes no engine file adds a version-stamp commit.
+2. On a clean checkout of `main`: `node scripts/build-runtime-package.mjs --publish`; if it commits a change, `git push origin runtime`. The branch is
+   append-only (games pin its commits): never force-push it. `agent-beeps-runtime` carries its own `RUNTIME_PACKAGE_VERSION` (`scripts/build-runtime-package.mjs`), so a release that changes neither runtime files nor `RUNTIME_PACKAGE_VERSION` adds no commit to `runtime`.
 3. `gh release create v<version> --target main --title "agent-beeps <version>" --notes-file <notes>`. Notes: a short "What changed"
-   list, the source pull request, and the runtime commit.
+   list, the source pull request, and the runtime commit (when updated).
 4. In the marketplace repository, open a pull request that updates only the `agent-beeps` entry's version, release tag and exact source SHA (its `description` must
    already equal the plugin descriptor's). Merge it.
 5. Confirm the Pages run for the merge commit succeeded and the booth answers (page 200, a media file 206, the manifest entry count).
-6. `node scripts/release-check.mjs --remote`: the tag points at `origin/main` and `origin/runtime` carries the version.
+6. `node scripts/release-check.mjs --remote`: the tag (lightweight or annotated) points at `origin/main` and `origin/runtime` carries `RUNTIME_PACKAGE_VERSION`.
 
 ## Not part of a release
 
