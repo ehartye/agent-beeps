@@ -119,6 +119,10 @@ budget decoded memory, not download size: 26.3 MB per stereo 68.6 s layer. Then 
 `beeps loopcheck <files> --engines chromium,firefox,webkit`, and `beeps player selftest` on a real device. Format table, exact
 settings and the checks: `skills/beeps-ship/references/web-delivery.md`; build, lock and CI: skill `beeps-ship`.
 
+Another synthesizer to perform the song (a WASM synth, hardware-style engine or a game's own voices)? `beeps song score <name> --out <file>`
+writes the compiled notes, harmony and sections as `beeps/score@1`; `references/song-format.md` ("Scores for other synthesizers")
+says which checks still apply.
+
 Guitar, metal or rock (distorted guitars, a kit, riffs, a score with one song per level)? `references/guitar-and-metal.md` has the
 instrument recipes, riff notation and the pitfalls; the reasoning is in `craft/GUIDE.md` section 11.
 
