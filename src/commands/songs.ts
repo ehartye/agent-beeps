@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Command } from 'commander';
 import type { Io } from '../cli.ts';
@@ -9,6 +9,7 @@ import { notice, noticeField } from '../notices.ts';
 import { songNotices } from '../song-notices.ts';
 import { DEFAULT_WINDOW_BARS, parseBars, songRoll } from '../song-roll.ts';
 import { requireSafeOutput } from '../path-safety.ts';
+import { songScore } from '../score.ts';
 import { readFileSync } from 'node:fs';
 import { readWav } from '../audio/wav.ts';
 import { applyTrimAndClip, measureSong } from '../measure/song.ts';
@@ -185,6 +186,24 @@ export function registerSongCommands(program: Command, io: Io) {
     .action((ref: string, opts: { section?: string; track?: string[]; bars?: string }) => {
       const p = openProject(io.projectDir());
       io.emit(songRoll(loadSong(p, ref), { section: opts.section, tracks: opts.track, bars: opts.bars ? parseBars(opts.bars) : undefined }));
+    });
+
+  song.command('score <ref>')
+    .description("write a song's compiled score (beeps/score@1: notes in beats with sounding pitches, sections, harmony, key, mix moves) for another synthesizer to perform, without rendering")
+    .requiredOption('--out <path>', 'output JSON path')
+    .action((ref: string, opts: { out: string }) => {
+      const dest = resolve(opts.out);
+      requireSafeOutput(dest, { ext: '.json' }, '--out');
+      const p = openProject(io.projectDir());
+      const s = loadSong(p, ref);
+      const score = songScore(s, resolveInstruments(p, s));
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, JSON.stringify(score, null, 2) + '\n');
+      io.emit({
+        name: s.name, out: dest, events: score.events.length, lengthBeats: score.lengthBeats, sections: score.sections.length,
+        tracks: Object.fromEntries(Object.entries(score.tracks).map(([n, t]) => [n, { notes: t.notes, range: t.range }])),
+        ...(score.omitted ? { omitted: score.omitted } : {}),
+      });
     });
 
   song.command('compat <refs...>')

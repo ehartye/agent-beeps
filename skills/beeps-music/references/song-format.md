@@ -321,3 +321,29 @@ A score of several adaptive songs that must crossfade (biomes, times of day, fig
 The player then starts the new loop in the old one's phase (`music(id, { at: 'bar', sync: true })`; see skills/beeps-ship/references/game-player.md).
 
 Play an adaptive song in a game with `beeps bundle` and `beeps player export` (README, "Game player"), and ship it with `beeps compress` (skills/beeps-ship/references/game-player.md).
+
+## Scores for other synthesizers
+
+`beeps song score <name> --out song.score.json` writes the song as `beeps/score@1` without rendering, for another
+synthesizer (a hardware-style synth, a WASM engine, a game's own voices) to perform:
+
+- `events`: every note the renderer would play (form, patterns, voicings, chance rolls, swing, strum, humanize), with
+  `beat` and `beats` in beats, `written` (the note as written, pattern transpose included; `null` for a pitchless hit such
+  as a drum step), `sounding` (the note the track's instrument sounds once the track's `root`, `transpose` and `fixed`
+  apply; `null` for an unpitched instrument), `vel` 0..1 and `pan` (an offset added to the track pan).
+- `sections`, `lengthBeats`, `bpm`, `meter`, `loop`, `seed`, an estimated `key`, and `adaptive` copied as written.
+- `harmony`: per span, the `chord` symbol, sounding `root`, chord-tone pitch classes `tones` and a slash chord's `bass`,
+  from the first track in each section that plays a progression; `chord: null` where none does (use `key`).
+- `tracks` (instrument, gain, pan, cutoff, sends, note count, sounding range) and `mix` moves in beats.
+
+Units are unconverted: dB for `gainDb` and sends, Hz for `cutoff`, -1..1 for pan. Note expression curves are not in the
+score (the command lists them under `omitted`); the other synthesizer maps what it can.
+
+Which checks still describe the song once another synthesizer plays it:
+
+| Holds (from the notes) | Tied to the beeps instrument | Measured on the beeps render: says nothing about the other synth's sound |
+|---|---|---|
+| `song-unused`, `song-loop-length`, `song-register` (on the sounding notes); judgement: `song-register-bands`, `song-fatigue`, `song-adaptive-states`, by ear on the other synth | `song-written-pitch` | `song-true-peak`, `song-no-clipping`, `song-loudness-target`, `song-loudness-range`, `song-loop-seam`, `song-loop-boundary-step`, `song-low-end` |
+
+So write the song for the parts the other synthesizer has (four parts on a four-track synth), run `beeps song check`,
+and judge the sound on the other synthesizer's own renders, not on a beeps album.
