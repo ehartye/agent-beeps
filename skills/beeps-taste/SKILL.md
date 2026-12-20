@@ -6,6 +6,8 @@ when_to_use: Use when writing an audition prediction, when asked what the owner 
 
 # The owner's taste
 
+Resolve `<plugin-root>` as the absolute path two directories above this skill directory.
+
 `beeps` means `node "<plugin-root>/scripts/run-managed.js"`.
 
 Every explicit judgement in an audition (keep vs dud, a duel win, a both-bad) is appended to two

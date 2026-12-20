@@ -11,9 +11,19 @@ or [compare a recording with its synthesized and hybrid versions](https://eharty
 
 ## Install
 
-Install **Git** and **Node.js 24 or newer with npm** first. Use a Codex CLI with
-`codex plugin add` support, or a Claude Code version with plugin support. Choose one source per
-client to avoid duplicate skill listings. Both sources install the same agent-beeps plugin.
+Install **Git** and **Node.js 24 or newer with npm** first. Choose one install source
+per client to avoid duplicate skill listings. The Hartye and standalone marketplaces below
+are for Codex and Claude Code. For Google clients, use the repository directly.
+
+### Google clients
+
+**Gemini CLI** � run `gemini extensions install https://github.com/ehartye/agent-beeps`.
+Check `gemini extensions list` and `gemini skills list`, then ask Gemini to use `beeps-setup` in a fresh session.
+
+**Antigravity** � run `agy plugin install https://github.com/ehartye/agent-beeps`.
+Check `agy plugin list --json`, then run `/beeps-setup` in a new session.
+
+These commands install from GitHub. They do not require a listing in a Google marketplace.
 
 ### Hartye marketplace
 
@@ -99,12 +109,10 @@ See [setup and storage](skills/beeps-setup/SKILL.md) for details.
 - Explore [instrument patches](library/instruments/), [sci-fi songs](library/songs/sci-fi-exploration/) and [expressive notes](skills/beeps-music/references/song-format.md#expressive-notes).
 - [Hear Colony](https://ehartye.github.io/agent-beeps/#colony) and inspect its [effects](library/sounds/colony-sfx/) and [ambient music](library/songs/colony-ambient/).
 
-## What changed in 0.42.0
+## What changed in 0.43.0
 
-- **`beeps song score <name> --out <file>`** writes a song's compiled score as `beeps/score@1` for another synthesizer to perform,
-  without rendering: every note in beats with its written and sounding pitch (track `root`, `transpose` and `fixed` applied),
-  sections, a harmony timeline (chord, root, tones, slash bass), an estimated key, mix moves and the `adaptive` block. No existing
-  sound changes; no render key moves; the runtime is untouched.
+All seven skills now ship with Codex, Gemini CLI and Antigravity manifests alongside Claude Code.
+Codex includes starter prompts and a local marketplace. The audio engine and game player are unchanged.
 
 [Earlier releases](CHANGELOG.md) · [Workflow](#workflow) · [Commands](#commands) · [Shipping audio](#shipping-audio) · [Development](#development)
 

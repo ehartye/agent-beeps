@@ -6,6 +6,8 @@ when_to_use: Use when asked for music, a theme, a soundtrack, a music loop, back
 
 # Compose music
 
+Resolve `<plugin-root>` as the absolute path two directories above this skill directory.
+
 `beeps` means `node "<plugin-root>/scripts/run-managed.js"`; run beeps-setup first if it is not
 installed. Work from the project root (`beeps init` once). Songs are JSON documents in
 `.agent-beeps/songs/`; `references/song-format.md` is the full format. `beeps song list` also shows

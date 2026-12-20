@@ -1,0 +1,25 @@
+{
+  "name": "agent-beeps",
+  "version": "0.43.0",
+  "description": "Create game sound effects and music from editable Web Audio patches, recordings and scores. Compare takes by ear, then export audio files or play patches live.",
+  "author": {
+    "name": "ehartye"
+  },
+  "repository": "https://github.com/ehartye/agent-beeps",
+  "license": "MIT",
+  "keywords": [
+    "audio",
+    "sound",
+    "sfx",
+    "web-audio",
+    "procedural",
+    "synthesis",
+    "hybrid-audio",
+    "sample-preparation",
+    "game-audio",
+    "preference-learning",
+    "music",
+    "sequencer"
+  ],
+  "logo": "./assets/logo.png"
+}

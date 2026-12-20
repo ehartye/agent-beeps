@@ -6,6 +6,8 @@ when_to_use: Use when wiring an app's audio into a build or CI, when a CI audio 
 
 # Ship audio
 
+Resolve `<plugin-root>` as the absolute path two directories above this skill directory.
+
 `beeps` means `node "<plugin-root>/scripts/run-managed.js"`. Read `docs/build-lock-and-store.md` for mechanism, schema and failures before changing setup. For parallel writers, follow [shared-state rules](../../docs/shared-state.md): retry `E_LOCK` after the owner finishes; use distinct lock, output and work directories for independent slices. Never delete guard files. A build check is a read-only snapshot, not a reservation.
 For an existing lock, use [locked runtime selection](../../docs/locked-runtime-checks.md); never choose the newest plugin or rebaseline assets just to clear a toolchain mismatch.
 
