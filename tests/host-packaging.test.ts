@@ -32,3 +32,12 @@ it('ships matching artwork at visible paths and usable Codex starter prompts', (
   expect(defaultPrompt).toHaveLength(3);
   for (const prompt of defaultPrompt) expect(prompt.trim().length).toBeGreaterThan(0);
 });
+
+it('includes the Antigravity listing fields and a UTF-8 installation guide', () => {
+  const listing = json('.antigravity-plugin/plugin.json');
+  const codex = json('.codex-plugin/plugin.json').interface;
+  expect(listing.displayName).toBe(codex.displayName);
+  expect(listing.suggestedPrompts).toEqual(codex.defaultPrompt);
+  expect(listing.author.name).toBeTruthy();
+  expect(read('README.md')).not.toContain('\uFFFD');
+});

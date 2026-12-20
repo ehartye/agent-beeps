@@ -17,10 +17,10 @@ are for Codex and Claude Code. For Google clients, use the repository directly.
 
 ### Google clients
 
-**Gemini CLI** — run `gemini extensions install https://github.com/ehartye/agent-beeps`.
+**Gemini CLI** - run `gemini extensions install https://github.com/ehartye/agent-beeps`.
 Check `gemini extensions list` and `gemini skills list`, then ask Gemini to use `beeps-setup` in a fresh session.
 
-**Antigravity** — run `agy plugin install https://github.com/ehartye/agent-beeps`.
+**Antigravity** - run `agy plugin install https://github.com/ehartye/agent-beeps`.
 Check `agy plugin list --json`, then run `/beeps-setup` in a new session.
 
 These commands install from GitHub. They do not require a listing in a Google marketplace.

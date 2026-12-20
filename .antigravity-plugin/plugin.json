@@ -21,5 +21,11 @@
     "music",
     "sequencer"
   ],
-  "logo": "./assets/logo.png"
+  "logo": "./assets/logo.png",
+  "displayName": "Agent Beeps",
+  "suggestedPrompts": [
+    "Make three coin pickup sounds and let me compare them.",
+    "Compose a looping theme for a forest level.",
+    "Export my selected sound effects as WAV files."
+  ]
 }
