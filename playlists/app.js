@@ -39,7 +39,7 @@ function ensureAudioGraph() {
 
 function paintScope() {
   const canvas = $('scope'), g = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-  g.clearRect(0, 0, w, h); g.strokeStyle = '#b5d4ce18'; g.lineWidth = 1;
+  g.clearRect(0, 0, w, h); g.strokeStyle = '#4afafa45'; g.lineWidth = 1;
   for (let y = 30; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   const active = analyser && ctx.state === 'running' && !audio.paused;
   if (active) {
@@ -48,12 +48,12 @@ function paintScope() {
       const lo = Math.floor((40 * (400 ** (i / count))) / ctx.sampleRate * analyser.fftSize);
       const hi = Math.max(lo + 1, Math.ceil((40 * (400 ** ((i + 1) / count))) / ctx.sampleRate * analyser.fftSize));
       let peak = 0; for (let b = lo; b < Math.min(hi, bins.length); b++) peak = Math.max(peak, bins[b]);
-      const v = peak / 255; g.fillStyle = i > 74 ? '#ffae42' : '#91c5ba';
+      const v = peak / 255; g.fillStyle = i > 74 ? '#ff81c6' : '#4afafa';
       g.fillRect(i * w / count, h - v * (h - 10), w / count - 3, Math.max(1, v * (h - 10)));
     }
     $('meter-label').textContent = `${setById(state.playingSet).title.toUpperCase()} / OUTPUT`;
   } else {
-    g.strokeStyle = '#91c5ba55'; g.beginPath(); g.moveTo(0, h - 2); g.lineTo(w, h - 2); g.stroke();
+    g.strokeStyle = '#4afafa55'; g.beginPath(); g.moveTo(0, h - 2); g.lineTo(w, h - 2); g.stroke();
     $('meter-label').textContent = nowTrack() && audio.paused ? 'SIGNAL PAUSED' : analyser || !nowTrack() ? 'AWAITING SIGNAL' : 'NO SPECTRUM IN THIS BROWSER';
   }
   return active;
