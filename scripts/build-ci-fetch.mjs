@@ -1,4 +1,4 @@
-// Generate the portable Node20+ CI artifact from the shared delivered-asset validator.
+// Generate the portable Node 24+ CI artifact from the shared delivered-asset validator.
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -109,7 +109,7 @@ declared files. Import receipts can contain private paths; do not copy them into
 `sample bundle` is authoring exchange. `beeps build`, `export`, the game catalog `bundle` command,
 and `player export` are delivery. Baked hybrid WAV/Opus/MP3 uses the existing player. Runtime/both
 delivery ships the cue plus its exact prepared-source closure, with cue-owned filenames and locked
-hashes/byte counts. Store and standalone Node 20 CI fetch verify the complete closure, including
+hashes/byte counts. Store and standalone Node 24 CI fetch verify the complete closure, including
 already-present outputs, without the authoring originals, Chromium or ffmpeg.
 
 ## Native runtime lifecycle

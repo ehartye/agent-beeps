@@ -13,34 +13,63 @@ const binaryExt = /\.(png|jpe?g|gif|webp|ico|wav|ogg|opus|mp3|flac|mp4|webm|woff
 const allowed = new Set<string>();
 
 const denyList: Array<[string, RegExp]> = [
-  ['owner surname', /\behart\b/i],
   ['Windows user path', /[a-z]:[\\/]+users/i], // also matches JSON-escaped "C:\\Users"
   ['Git Bash user path', /\/[a-z]\/users\//i],
   ['Unix or macOS home path', /\/Users\/[a-z]/i],
   ['Linux home path', /\/home\/[a-z]/i],
-  ['personal hostname', /hal[- ]?9000/i],
-  ['private game', /room2grow/i],
-  ['private game', /space[- ]to[- ]grow/i],
-  ['private game asset prefix', /\bstg-/],
-  ['private game', /sector[ -]?run/i],
-  ['private game', /fallow[ -]?valley/i],
-  ['private game', /clementines?/i],
-  ['private game', /dead[ -]?redline/i],
-  ['private game', /the-upside/i],
-  ['private game', /sproutpost/i],
-  ['private game', /wingnut/i],
-  ['private game', /plot ?7/i],
-  ['private game art direction', /frank miller/i],
-  ['private game level', /cinder[ -]?viaduct/i],
-  ['private game level', /salt run/i],
-  ['private game level', /dead forest/i],
-  ['private game level', /drowned ocean/i],
-  ['private game level', /red mesa/i],
-  ['private game asset id', /mus-desert/i],
-  ['private game asset id', /music-garden/i],
 ];
 
-const hitLabels = (text: string): string[] => denyList.filter(([, re]) => re.test(text)).map(([label]) => label);
+// Keep the private vocabulary out of public fixtures and failure output.
+// These FNV-1a checksums flag possible matches for review. They are not secrets.
+// Normalize case and common separators so spelled-out and joined variants match.
+const terms = new Map<number, string>([
+  [0x68fd818d, 'owner surname'],
+  [0xb3698f93, 'personal hostname'],
+  [0x5a56a4a3, 'private game'],
+  [0x6f3c6dd7, 'private game'],
+  [0xb74bc03f, 'private game asset prefix'],
+  [0x5d9f2708, 'private game'],
+  [0x5d5e4279, 'private game'],
+  [0xfd65f711, 'private game'],
+  [0xa60f4f64, 'private game'],
+  [0xe5ba9a0a, 'private game'],
+  [0x9313cefa, 'private game'],
+  [0x94fa882d, 'private game'],
+  [0x9f579c8f, 'private game'],
+  [0xa9c3f0b2, 'private game art direction'],
+  [0x692a771c, 'private game level'],
+  [0xcf8b462e, 'private game level'],
+  [0x037fc232, 'private game level'],
+  [0xee3ee90a, 'private game level'],
+  [0x9d039636, 'private game level'],
+  [0xa0b95c2d, 'private game asset id'],
+  [0xc94f07ed, 'private game asset id'],
+]);
+
+function privateLabels(text: string, vocabulary = terms): Set<string> {
+  const hits = new Set<string>();
+  const normalized = text.toLowerCase().replace(/[- ]/g, '');
+  for (let start = 0; start < normalized.length; start++) {
+    let hash = 2166136261;
+    for (let end = start; end < Math.min(start + 16, normalized.length); end++) {
+      const char = normalized.charCodeAt(end);
+      if (!(char >= 97 && char <= 122 || char >= 48 && char <= 57)) break;
+      hash = Math.imul(hash ^ char, 16777619) >>> 0;
+      const label = vocabulary.get(hash);
+      if (!label) continue;
+      // The publisher handle can contain the account name as a substring.
+      if (label === 'owner surname' && !new RegExp('\\b' + normalized.slice(start, end + 1) + '\\b', 'i').test(text)) continue;
+      if (label === 'private game asset prefix' && !new RegExp('\\b' + normalized.slice(start, end + 1) + '-', 'i').test(text)) continue;
+      hits.add(label);
+    }
+  }
+  return hits;
+}
+
+const hitLabels = (text: string): string[] => [
+  ...denyList.filter(([, re]) => re.test(text)).map(([label]) => label),
+  ...privateLabels(text),
+];
 
 function isBinary(path: string): boolean {
   if (binaryExt.test(path)) return true;
@@ -75,16 +104,23 @@ describe('deny-list patterns', () => {
     ['/c/Users/bob', 'Git Bash user path'],
     ['/Users/Bob', 'Unix or macOS home path'],
     ['/home/bob', 'Linux home path'],
-    ['HAL-9000', 'personal hostname'],
-    ['hal9000', 'personal hostname'],
-    ['Hal 9000', 'personal hostname'],
-    ['ehart', 'owner surname'],
-    ['Frank Miller', 'private game art direction'],
-    ['Salt Run', 'private game level'],
-    ['Red Mesa', 'private game level'],
-    ['mus-desert', 'private game asset id'],
   ])('flags %s', (text, label) => {
     expect(hitLabels(text)).toContain(label);
+  });
+
+  it.each(['Example', 'example.'])('detects %s', text => {
+    const vocabulary = new Map([[0x8bf23ea1, 'owner surname']]);
+    expect([...privateLabels(text, vocabulary)]).toEqual(['owner surname']);
+  });
+
+  it.each(['Device-7', 'device7', 'device 7'])('detects %s', text => {
+    const vocabulary = new Map([[0xe50af68c, 'personal hostname']]);
+    expect([...privateLabels(text, vocabulary)]).toEqual(['personal hostname']);
+  });
+
+  it.each(['xyz-file', 'XYZ-file'])('detects %s', text => {
+    const vocabulary = new Map([[0xc4a1e8e0, 'private game asset prefix']]);
+    expect([...privateLabels(text, vocabulary)]).toEqual(['private game asset prefix']);
   });
 
   it.each(['https://github.com/ehartye/agent-beeps', 'ehartye', 'Eric M Hartye', 'hartye-plugins', 'Hartye marketplace', '/usr/local/bin', '/Users'])('does not flag publisher identity or generic text: %s', (text) => {
@@ -103,7 +139,7 @@ describe.skipIf(files === null)('repo hygiene', () => {
     for (const path of files ?? []) {
       if (isBinary(path)) continue;
       readFileSync(join(root, path), 'utf8').split('\n').forEach((line, i) => {
-        for (const label of hitLabels(line)) hits.push(`${path}:${i + 1} [${label}] ${line.trim().slice(0, 100)}`);
+        for (const label of hitLabels(line)) hits.push(`${path}:${i + 1} [${label}]`);
       });
     }
     expect(hits, `\n${hits.join('\n')}\n${fix}\n`).toEqual([]);

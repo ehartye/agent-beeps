@@ -59,7 +59,7 @@ function local(fx: Fixture, files: Map<string, Buffer>) {
 }
 function runFetch(fx: Fixture, check = false, only?: string) {
   const script = ciExport(fx.cfg(), fx.path('tools'), `dir:${fx.path('store')}`);
-  const r = spawnSync(process.env.BEEPS_TEST_NODE20 ?? process.execPath, [script.file, ...(check ? ['--check'] : []), ...(only ? ['--only', only] : [])], {
+  const r = spawnSync(process.env.BEEPS_TEST_NODE24 ?? process.execPath, [script.file, ...(check ? ['--check'] : []), ...(only ? ['--only', only] : [])], {
     cwd: fx.dir, encoding: 'utf8', windowsHide: true, env: {...process.env, PATH: '', BEEPS_FFMPEG: ''},
   });
   return { ...r, json: r.stdout.trim() ? JSON.parse(r.stdout.trim().split('\n').pop()!) : undefined };
@@ -298,7 +298,7 @@ describe('real hybrid store and direct build pulls', () => {
           return {runtime, baked: {unlocked, ready, peak, finite, file: handle?.file, errors}};
         } finally {AudioNode.prototype.connect = connect; await ctx.close();}
       });
-      if (process.env.BEEPS_TEST_STATIC_PROOF) fs.writeFileSync(process.env.BEEPS_TEST_STATIC_PROOF, JSON.stringify({browser: browser.version(), node: spawnSync(process.env.BEEPS_TEST_NODE20 ?? process.execPath, ['--version'], {encoding: 'utf8', windowsHide: true}).stdout.trim(), result, requests}, null, 2));
+      if (process.env.BEEPS_TEST_STATIC_PROOF) fs.writeFileSync(process.env.BEEPS_TEST_STATIC_PROOF, JSON.stringify({browser: browser.version(), node: spawnSync(process.env.BEEPS_TEST_NODE24 ?? process.execPath, ['--version'], {encoding: 'utf8', windowsHide: true}).stdout.trim(), result, requests}, null, 2));
       expect(result.runtime).toHaveLength(2);
       for (const r of result.runtime) {expect(r.finite).toBe(true); expect(r.peak).toBeGreaterThan(.001); expect(r.changedSourceDelta).toBeGreaterThan(.001);}
       expect(result.baked).toMatchObject({unlocked: true, ready: true, finite: true, errors: []});
