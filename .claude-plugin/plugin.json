@@ -20,5 +20,6 @@
     "preference-learning",
     "music",
     "sequencer"
-  ]
+  ],
+  "icon": "./.claude-plugin/icon.png"
 }
