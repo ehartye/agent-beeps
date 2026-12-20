@@ -6,6 +6,8 @@ when_to_use: Use when a set of candidate sounds is ready for the owner to choose
 
 # Audition with the owner
 
+Resolve `<plugin-root>` as the absolute path two directories above this skill directory.
+
 Reuse the running server; never stop it while another agent or the owner is using it. [Shared-state exclusion](../../docs/shared-state.md) protects kit publication and registry updates, not concurrent daemon startup. Retry `E_LOCK` after the writer finishes; never delete guard files.
 
 For a sampler of **different roles** (a scanner, a shield, an alien), open with `--flow explore`.

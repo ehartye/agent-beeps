@@ -1,6 +1,13 @@
 # Agent Beeps release notes
 
-[Current release](README.md#what-changed-in-0420) · [All releases on GitHub](https://github.com/ehartye/agent-beeps/releases)
+[Current release](README.md#what-changed-in-0430) · [All releases on GitHub](https://github.com/ehartye/agent-beeps/releases)
+
+## What changed in 0.42.0
+
+- **`beeps song score <name> --out <file>`** writes a song's compiled score as `beeps/score@1` for another synthesizer to perform,
+  without rendering: every note in beats with its written and sounding pitch (track `root`, `transpose` and `fixed` applied),
+  sections, a harmony timeline (chord, root, tones, slash bass), an estimated key, mix moves and the `adaptive` block. No existing
+  sound changes; no render key moves; the runtime is untouched.
 
 ## What changed in 0.41.0
 

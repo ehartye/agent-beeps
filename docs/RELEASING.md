@@ -1,15 +1,17 @@
 # Releasing agent-beeps
 
-A release is one version, stamped in five places, published as a tag, a release, an optional commit on the `runtime` branch (only when runtime files or `RUNTIME_PACKAGE_VERSION` change) and an
+A release is one version, shared across all clients, published as a tag, a release, an optional commit on the `runtime` branch (only when runtime files or `RUNTIME_PACKAGE_VERSION` change) and an
 entry in the marketplace repository that lists the plugin. `node scripts/release-check.mjs` verifies the parts it can.
 
 ## Before the pull request
 
 1. Pick the version. A new command, rule or option is a minor bump; a fix with no new surface is a patch.
 2. Stamp it in `package.json`, `package-lock.json` (two places: the top-level `version` and `packages[""]`),
-   `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, and add `## What changed in <version>` to the
+   `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`,
+   `.antigravity-plugin/plugin.json` and `gemini-extension.json`, and add `## What changed in <version>` to the
    README. Move the previous release section to [the changelog](../CHANGELOG.md) and update its current-release link. The plugin descriptor's `description` is the source of truth: `package.json` and `marketplace.json` repeat it.
    `tests/release.test.ts` fails when any of these disagree.
+   Run `agy plugin validate . --strict --json` and verify seven skills and no warnings.
 3. Regenerate what the change touched, each with its own command:
    - a library patch or engine change: `node scripts/golden-graphs.mjs --write` (the moved cases are the review: say which in the
      commit) and `node scripts/build-ci-fetch.mjs --write`;

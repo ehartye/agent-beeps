@@ -26,6 +26,14 @@ export function releaseProblems(root: string): string[] {
   else if (entry.description !== plugin.description) problems.push('.claude-plugin/marketplace.json description differs from .claude-plugin/plugin.json');
   if (pkg.description !== plugin.description) problems.push('package.json description differs from .claude-plugin/plugin.json');
 
+  for (const file of ['.codex-plugin/plugin.json', '.antigravity-plugin/plugin.json', 'gemini-extension.json']) {
+    const manifest = json(root, file);
+    if (manifest.version !== version) problems.push(file + ' version differs from package.json');
+    for (const key of ['name', 'description']) {
+      if (manifest[key] !== plugin[key]) problems.push(file + ' ' + key + ' differs from .claude-plugin/plugin.json');
+    }
+  }
+
   const readme = readFileSync(join(root, 'README.md'), 'utf8');
   if (!new RegExp(`^## What changed in ${version.replaceAll('.', '\.')}$`, 'm').test(readme)) problems.push(`README.md has no "## What changed in ${version}" section`);
   return problems;

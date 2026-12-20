@@ -6,6 +6,8 @@ when_to_use: Use when choosing how to build a sound, when a render looks or meas
 
 # Sound craft
 
+Resolve `<plugin-root>` as the absolute path two directories above this skill directory.
+
 The full guide with citations is `<plugin-root>/craft/GUIDE.md`; each rule lives in
 `craft/rules.json` and `beeps lint` / `beeps kit check` enforce the automatic ones. Rules marked
 judgement are listed on every run: apply them yourself, never skip them silently.

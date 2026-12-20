@@ -1,0 +1,5 @@
+{
+  "name": "agent-beeps",
+  "version": "0.43.0",
+  "description": "Create game sound effects and music from editable Web Audio patches, recordings and scores. Compare takes by ear, then export audio files or play patches live."
+}
