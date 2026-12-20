@@ -10,7 +10,7 @@ for(const [path,expected] of Object.entries(manifest.files)){
   if(actual!==expected)throw new Error(`${path} changed since rendering. Run npm run showcase:render.`);
 }
 mkdirSync(out,{recursive:true});
-for(const file of ['index.html','app.js','style.css'])copyFileSync(resolve(root,'showcase',file),resolve(out,file));
+for(const file of ['index.html','app.js','style.css','player.css'])copyFileSync(resolve(root,'showcase',file),resolve(out,file));
 for(const dir of ['media','recipes'])cpSync(resolve(root,'showcase',dir),resolve(out,dir),{recursive:true});
 // Publish only the explicit public inventory; extra authoring files are never copied.
 for(const path of Object.keys(manifest.files).filter(p=>p.startsWith('library/examples/fuse/'))){
@@ -18,7 +18,7 @@ for(const path of Object.keys(manifest.files).filter(p=>p.startsWith('library/ex
   mkdirSync(dirname(target),{recursive:true});copyFileSync(resolve(root,path),target);
 }
 mkdirSync(resolve(out,'booth'),{recursive:true});
-for(const file of ['style.css','album.css'])copyFileSync(resolve(root,'runtime/audition',file),resolve(out,'booth',file));
+for(const file of ['style.css','album.css','purrfect.png','favicon.png'])copyFileSync(resolve(root,'runtime/audition',file),resolve(out,'booth',file));
 cpSync(resolve(root,'runtime/engine'),resolve(out,'engine'),{recursive:true});
 copyFileSync(resolve(root,'LICENSE'),resolve(out,'LICENSE'));
 // The playlists page ships beside the booth. Its sealed manifest (node scripts/render-playlists.mjs --seal) must match every file.
