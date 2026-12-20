@@ -44,7 +44,7 @@ beeps build --pull --store ...                              # fetch stale assets
 beeps store status                                          # built here? in the store?
 beeps store push --store ...                                # publish verified locked assets the store lacks
 beeps store pull --store ...                                # write locked assets from the store into the output dir
-beeps ci export tools/audio                                 # vendors fetch.mjs: Node 20+, no deps
+beeps ci export tools/audio                                 # vendors fetch.mjs: Node 24+, no deps
 ```
 
 Writing to a release store needs `GITHUB_TOKEN`/`GH_TOKEN` (contents: write on the store repo) or `gh auth login`.

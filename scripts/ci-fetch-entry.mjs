@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Materialises an app's audio from the content-addressed store, with no dependencies: Node 20+ built-ins only. No agent-beeps
+// Materialises an app's audio from the content-addressed store, with no dependencies: Node 24+ built-ins only. No agent-beeps
 // checkout, no Chromium, no ffmpeg. Reads the committed audio.lock.json, downloads each missing asset (a tar named by its input hash),
 // checks every file's sha256 and size against the LOCK (never against the store's own manifest), writes it atomically, and
 // regenerates index.json exactly as `beeps bundle` does. --check only inspects;

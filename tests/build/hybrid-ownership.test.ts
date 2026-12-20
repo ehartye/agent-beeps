@@ -19,7 +19,7 @@ const ref = (file: string, data: Buffer) => ({file, bytes: data.length, sha256: 
 const filesOf = (fx: Fixture, asset: LockAsset) => new Map(asset.outputs.map(o => [o.file, fs.readFileSync(join(fx.cfg().out, o.file))]));
 const fetchOnly = (fx: Fixture, check = false) => {
   const script = ciExport(fx.cfg(), fx.path('tools'), `dir:${fx.path('store')}`);
-  const r = spawnSync(process.env.BEEPS_TEST_NODE20 ?? process.execPath, [script.file, '--only', 'a', ...(check ? ['--check'] : [])],
+  const r = spawnSync(process.env.BEEPS_TEST_NODE24 ?? process.execPath, [script.file, '--only', 'a', ...(check ? ['--check'] : [])],
     {cwd: fx.dir, windowsHide: true, encoding: 'utf8', env: {...process.env, PATH: '', BEEPS_FFMPEG: ''}});
   return {...r, json: r.stdout.trim() ? JSON.parse(r.stdout.trim().split('\n').pop()!) : undefined};
 };

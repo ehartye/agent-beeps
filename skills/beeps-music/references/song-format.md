@@ -71,7 +71,7 @@ musical parts on separate procedural tracks when they should follow written note
 
 `gate: "patch"` retains the patch duration; numeric gates use the performed note length and amp
 release. The recording itself ends naturally if shorter. Prepared sources remain bounded to
-1–480000 frames at 48 kHz, mono/stereo (ten seconds); there is no sample looping, pitch or stretching.
+1â€“480000 frames at 48 kHz, mono/stereo (ten seconds); there is no sample looping, pitch or stretching.
 Layer filters, gain/pan, amp envelopes, supported velocity mappings, brightness expression with a
 filter, song buses and effect sends remain available. Stereo recordings retain both channels.
 
