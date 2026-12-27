@@ -109,10 +109,9 @@ See [setup and storage](skills/beeps-setup/SKILL.md) for details.
 - Explore [instrument patches](library/instruments/), [sci-fi songs](library/songs/sci-fi-exploration/) and [expressive notes](skills/beeps-music/references/song-format.md#expressive-notes).
 - [Hear Colony](https://ehartye.github.io/agent-beeps/#colony) and inspect its [effects](library/sounds/colony-sfx/) and [ambient music](library/songs/colony-ambient/).
 
-## What changed in 0.43.0
+## What changed in 0.43.1
 
-All seven skills now ship with Codex, Gemini CLI and Antigravity manifests alongside Claude Code.
-Codex includes starter prompts and a local marketplace. The audio engine and game player are unchanged.
+Security update: zod 4.6.7, which no longer exhausts memory on oversized input. No sound, render or player change.
 
 [Earlier releases](CHANGELOG.md) · [Workflow](#workflow) · [Commands](#commands) · [Shipping audio](#shipping-audio) · [Development](#development)
 

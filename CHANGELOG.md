@@ -1,6 +1,11 @@
 # Agent Beeps release notes
 
-[Current release](README.md#what-changed-in-0430) · [All releases on GitHub](https://github.com/ehartye/agent-beeps/releases)
+[Current release](README.md#what-changed-in-0431) · [All releases on GitHub](https://github.com/ehartye/agent-beeps/releases)
+
+## What changed in 0.43.0
+
+All seven skills now ship with Codex, Gemini CLI and Antigravity manifests alongside Claude Code.
+Codex includes starter prompts and a local marketplace. The audio engine and game player are unchanged.
 
 ## What changed in 0.42.0
 
