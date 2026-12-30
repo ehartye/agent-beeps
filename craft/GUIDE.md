@@ -129,7 +129,7 @@ rewards and confirmations, 3 for player actions, 4 for world events, 5 for UI ho
 
 ## 9. Reading the look image
 
-You cannot hear. `beeps look` gives you a waveform, a log spectrogram and a feature strip. Check:
+Listen to the render when audio input is available. Report measurements alone otherwise. `beeps look` gives you a waveform, a log spectrogram and a feature strip. Check:
 
 - **Waveform:** onset shape (a vertical wall means a click), a sensible decay with no
   truncated tail and no ringing after the energy is gone, and no flat-topped peaks.

@@ -1,7 +1,6 @@
 # Runtime inputs: designing a patch a game plays live
 
-Read `docs/runtime.md` for the format and the API; this page is how to decide and design. You cannot hear: the checks below
-are measurements and `look` images, and the owner's ear still judges (beeps-audition plays the patch at its defaults, which
+Read `docs/runtime.md` for the format and the API; this page is how to decide and design. Listen at minimum, default and maximum inputs and through transitions when audio input is available. Keep measurements and `look` images separate from owner judgment (beeps-audition plays the patch at its defaults, which
 is the sound the game plays when no input has moved).
 
 ## Runtime or baked?

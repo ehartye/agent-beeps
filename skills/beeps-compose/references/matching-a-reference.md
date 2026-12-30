@@ -1,7 +1,6 @@
 # Matching a reference sound
 
-The owner hands you a recording ("make it like this", "a machine gun like these clips") or you want a measured target. You cannot hear
-it, so measure it: `beeps analyze` reads any audio file, `beeps compare` says what a candidate lacks. Neither needs a project.
+The owner hands you a recording ("make it like this", "a machine gun like these clips") or you want a measured target. When audio input is available, hear both files at matched level. Always measure them: `beeps analyze` reads any audio file, `beeps compare` says what a candidate lacks. Neither needs a project.
 
 ```
 beeps analyze ref.mp3 other.wav            # one analysis per file

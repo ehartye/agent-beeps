@@ -1,7 +1,7 @@
 ---
 name: beeps-craft
 description: Sound-design craft for procedural game and UI audio - which synthesis method suits which material, loudness and peaks, key, variation against listener fatigue, blend and masking in a kit, one "no" sound, priorities, and how to read measurements and look images.
-when_to_use: Use when choosing how to build a sound, when a render looks or measures wrong (harsh, tinny, grating, too long, clicky, muddy, buried in the mix), when lint warns (sharpness-warn, roughness-warn, tail-ceiling, masking-risk, family-consistency), or when assembling a kit of sounds that must work together.
+when_to_use: Use when listening to combat effects or environmental sounds, choosing how to build a sound, when a render looks or measures wrong (harsh, tinny, grating, too long, clicky, muddy, buried in the mix), when lint warns (sharpness-warn, roughness-warn, tail-ceiling, masking-risk, family-consistency), or when assembling a kit of sounds that must work together.
 ---
 
 # Sound craft
@@ -13,6 +13,8 @@ The full guide with citations is `<plugin-root>/craft/GUIDE.md`; each rule lives
 judgement are listed on every run: apply them yourself, never skip them silently.
 
 ## Choose the method from the material
+
+For a cue that must survive nearby events, use the [listening tests and source choices](../beeps-compose/references/effects.md).
 
 - Struck objects (wood, glass, bells, metal clanks, UI clicks): `modal` - a few resonant modes hit by
   an impulse or a short noise burst. Inharmonic ratios (2.76, 5.40, 8.93) read as bars and bells.

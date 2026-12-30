@@ -1,7 +1,7 @@
 ---
 name: beeps-compose
-description: Compose procedural or recorded-source hybrid game and UI sounds with agent-beeps - generate diverse candidates from archetypes, author or edit JSON patches, render, measure and look at them, and export loudness-matched WAVs.
-when_to_use: Use when asked for a sound effect, UI sound, a cue of a few seconds or less, coin, jump, hit, laser, explosion, click, notification or "a sound for X" in a game or app, when editing an existing beeps patch or designing an instrument patch for a song, when the owner supplies a recording or clip to match, reproduce or combine with synthesis, when a recording is longer than ten seconds and a crop must be chosen, or when a beeps patch command fails with E_SCHEMA and a pointer. Music, themes and loops are beeps-music.
+description: Compose procedural or recorded-source hybrid game and UI sounds with agent-beeps - generate diverse candidates from archetypes, author or edit JSON patches, listen to renders in context, measure them, and export loudness-matched WAVs.
+when_to_use: Use when asked for environmental sound, wind, rain, machinery, energy weapons, psionic blasts, metal clangs, impacts, a sound effect, UI sound, a cue of a few seconds or less, coin, jump, hit, laser, explosion, click, notification or "a sound for X" in a game or app, when editing an existing beeps patch or designing an instrument patch for a song, when the owner supplies a recording or clip to match, reproduce or combine with synthesis, when a recording is longer than ten seconds and a crop must be chosen, or when a beeps patch command fails with E_SCHEMA and a pointer. Scored loops and themes go to beeps-music.
 ---
 
 # Compose sounds
@@ -13,14 +13,15 @@ Parallel kit updates use [shared-state exclusion](../../docs/shared-state.md). R
 `beeps` means `node "<plugin-root>/scripts/run-managed.js"`; run the beeps-setup skill first if it
 is not installed. Work from the project root; `beeps init` creates `.agent-beeps/` once.
 
-You cannot hear. You can read measurements and **look** at each render's `look.png` (waveform,
-spectrogram, feature strip). The owner's ear is the judge: finish by auditioning (beeps-audition).
+For [combat and environmental sound](references/effects.md), use Beeps for timed layers and variants, Felucca for playable voices, or layer its WAV in Beeps.
+Check what triggers the original and listen to the delivered file. Feed actual audio to an audio-capable host.
+Separate listening notes from measurements. Without audio input, report measurements only and supply a playable comparison. The owner decides in beeps-audition.
 
 ## The loop (start here)
 
 1. `beeps taste show`, then `beeps generate <archetype> --count 6 --prompt "<what it is for>"`. Archetypes, with how each is built: [reference](../../docs/reference.md).
 2. **Look** at the contact sheet it prints; read the `report` and any `notices` ([notices](references/notices.md)).
-3. `beeps lint <names> --brief`; fix every error, justify every warning.
+3. Listen at matched level, solo and at play rate against competing cues. Change one audible problem, re-render and compare. Check `look.png`. Run `beeps lint <names> --brief`; fix every error, justify every warning.
 4. `beeps predict` then `beeps audition open` (beeps-audition): the owner decides. Export the winner and run `beeps kit check`.
 
 Three complete runs (a UI chime, a stinger, a training-video bed) with the fields to read at each step: [worked examples](references/worked-examples.md).
@@ -30,7 +31,7 @@ Choosing a method or judging a render: beeps-craft. Everything below is for when
 
 A command that changed, dropped or ignored something you asked for says so in `notices` (and `generate`/`mutate` in a `report`). Match on
 `code`; never call a sound "as written", or a set the size you asked for, while one says otherwise. The codes and what to do about each:
-[notices](references/notices.md). You cannot hear: state what the measurements and the look image show, not what the sound "feels" like.
+[notices](references/notices.md). Check pitch snapping before judging sweeps or deliberately close frequencies.
 
 ## Recorded-source or hybrid SFX
 
