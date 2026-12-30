@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { Command } from 'commander';
 import { initProject } from '../../src/project.ts';
+import { createPreview } from '../../src/commands/preview.ts';
 import { readAlbum } from '../../src/album.ts';
 import { registerSongCommands } from '../../src/commands/songs.ts';
 import { chromiumAvailable } from '../../src/render/host.ts';
@@ -14,6 +15,7 @@ import { songInput } from '../helpers/songs.ts';
 
 // Keep the album command's real resolver, renderer, files and state transitions. Only the
 // unrelated persistent LAN daemon is replaced, so this test leaves no background process.
+vi.mock('../../src/commands/preview.ts', () => ({ createPreview: vi.fn(async () => ({ url: 'http://test:1234/a/demo#preview=scoped' })) }));
 vi.mock('../../src/commands/audition.ts', () => ({ ensureServer: async () => ({ url: 'http://test:1234', port: 1234, token: 'tok', host: '127.0.0.1' }) }));
 
 const dir = mkdtempSync(join(tmpdir(), 'beeps-sample-song-cli-'));
@@ -64,6 +66,8 @@ it.skipIf(!(await chromiumAvailable()))('renders/exports/builds fixed sample son
     const cmd = new Command();
     registerSongCommands(cmd, { projectDir: () => dir, emit: value => { output.push(value); } });
     await cmd.parseAsync(['album', 'open', 'recorded', '--jobs', '1'], { from: 'user' });
+    expect(createPreview).toHaveBeenCalledWith(expect.anything(), p.paths.root, 'album', output[0].album);
+    expect(output[0].share.url).toContain('#preview=');
     const album = readAlbum(p, output[0].album);
     expect(album.tracks[0]).toMatchObject({ status: 'ready', name: 'recorded' });
     expect(existsSync(album.tracks[0].wav!)).toBe(true);
