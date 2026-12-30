@@ -1,7 +1,7 @@
 ---
 name: beeps-music
 description: Compose game music with agent-beeps - beeps/song@1 songs (chord progressions, arps, bass lines, step drums, melodies, sections, mix moves) played by patch instruments, rendered to loopable, loudness-matched WAVs, linted against music craft rules, and put on a LAN album page for the owner.
-when_to_use: Use when asked for music, a theme, a soundtrack, a music loop, background or level music, an ambient bed, a jingle longer than a few seconds, or "a track" for a game or app, when editing a beeps song or album, or when a beeps song or album command fails (E_SCHEMA with a pointer under /tracks, /patterns, /sections or /form).
+when_to_use: Use when asked for music, a theme, a soundtrack, a music loop, background or level music, a scored ambient bed, a jingle longer than a few seconds, or "a track" for a game or app, when editing a beeps song or album, or when a beeps song or album command fails (E_SCHEMA with a pointer under /tracks, /patterns, /sections or /form).
 ---
 
 # Compose music
@@ -13,7 +13,8 @@ installed. Work from the project root (`beeps init` once). Songs are JSON docume
 `.agent-beeps/songs/`; `references/song-format.md` is the full format. `beeps song list` also shows
 the bundled example songs: read one before writing your first.
 
-You cannot hear. You can read the outline, the measured arc and sections, the lint, and **look** at
+For unscored weather and environmental effects start with beeps-compose.
+Listen to renders when audio input is available. Otherwise report measurements only. Read the outline, the measured arc and sections, the lint, and **look** at
 each song's look.png (section bands, waveform with the loudness arc in orange, spectrogram). The
 owner's ear is the judge: finish with an album (step 6).
 

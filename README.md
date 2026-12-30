@@ -119,11 +119,12 @@ Security update: zod 4.6.7, which no longer exhausts memory on oversized input. 
 
 1. **Compose**: `beeps generate coin --count 6 --prompt "coin pickup for a cozy platformer"`
    oversamples an archetype, renders and measures each candidate, drops lint failures, and keeps a
-   diverse set (ranked by the owner's taste once it has data). The agent looks at the contact sheet.
+   diverse set (ranked by the owner's taste once it has data). The agent checks the contact sheet and listens when audio input is available.
+   For combat and environmental cues, [compare at play rate](skills/beeps-compose/references/effects.md).
 2. **Predict**: `beeps predict --set <id> --pick 3 --shortlist 3,5 --why "..."` seals the agent's
    guess before the owner hears anything.
-3. **Audition**: `beeps audition open --set <id>` prints a link like
-   `http://<hostname>:47301/s/<id>?t=<token>`. The owner works through
+3. **Audition**: `beeps audition open --set <id>` returns a read-only `share.url` for listening.
+   Keep the full owner link private. With local controls the owner works through
    - **Lineup**: keep and dud, loudness-matched, with ×5 / ×75 repeat, play-with-kit, a pad bed and
      laptop/phone speaker simulation.
    - **Duel**: A vs B, sides randomised, next pair chosen where the model is least sure.
