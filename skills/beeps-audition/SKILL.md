@@ -18,7 +18,7 @@ This shows labeled playback pads without voting, duels, a winner, or a predictio
 Give every patch a meaningful name and a short `meta.description` explaining its intended use.
 The page displays both; generated seed/variant suffixes are omitted from the displayed name.
 Use `--flow compare` (the default) only for alternatives competing for the **same role**.
-Exploration needs no wait/refine loop; share its URL and let the owner listen.
+For exploration, share the read-only `share.url` and let the owner listen.
 A kit you authored by hand has no set yet: `beeps set create a.json b.json ... --prompt "..."` renders the
 patches into one, then open it with `--flow explore`. (Songs and beds go to `beeps album open`.)
 
@@ -61,7 +61,7 @@ beeps audition open --set <set-id> --prompt "coin pickup for a cozy platformer" 
 
 `--context kit,bed` lets the owner play candidates around the project's shipped sounds and over a
 soft pad. For text/chat sharing, give the owner `share.url` (or create a `--feedback` link).
-Legacy owner controls below remain local-only; never copy their broad token into chat. Never give a file path. `notes` says when the kit is still empty.
+Keep owner controls local and never copy their broad token into chat. `notes` says when the kit is still empty.
 
 - **live** (default): you stay and answer refine requests yourself (step 3).
 - **handoff**: the server breeds refine rounds on its own. Use it whenever you will not be waiting -
@@ -70,6 +70,7 @@ Legacy owner controls below remain local-only; never copy their broad token into
 
 ## 3. Wait and answer (live)
 
+Only wait if the owner has access to the local controls. Read-only and feedback links cannot refine or ship.
 Run `beeps audition wait --id <id>` in the background (or Monitor its output). It returns the next
 `refine`, `ship` or `abandon` event with a `todo` line.
 
